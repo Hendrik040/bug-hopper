@@ -1,6 +1,6 @@
 import type { GameConfig, ScoreEntry } from "./types";
 
-const API_BASE = "http://localhost:8000";
+import { API_BASE } from "./constants";
 
 export async function fetchConfig(): Promise<GameConfig> {
   const res = await fetch(`${API_BASE}/api/config`);

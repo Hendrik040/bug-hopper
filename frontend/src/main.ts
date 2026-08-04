@@ -1,22 +1,27 @@
 import { fetchConfig, fetchScores, submitScore } from "./api";
+import { bindGameOverModal } from "./components/GameOverModal";
+import { bindLeaderboard } from "./components/Leaderboard";
+import { updateHud } from "./components/Hud";
 import { SnakeGame } from "./game";
+import { bindKeyboard } from "./input/keyboard";
 import { Renderer } from "./renderer";
-import type { Direction } from "./types";
+import "./styles.css";
 
 const canvas = document.getElementById("canvas") as HTMLCanvasElement;
 const scoreEl = document.getElementById("score") as HTMLSpanElement;
 const statusEl = document.getElementById("status") as HTMLSpanElement;
 const gameOverEl = document.getElementById("game-over") as HTMLDivElement;
-const playerNameInput = document.getElementById("player-name") as HTMLInputElement;
-const submitBtn = document.getElementById("submit-score") as HTMLButtonElement;
 const scoresList = document.getElementById("scores-list") as HTMLOListElement;
+const difficultySelect = document.getElementById("difficulty") as HTMLSelectElement;
 
 async function init(): Promise<void> {
   const config = await fetchConfig();
   const game = new SnakeGame(config);
   const renderer = new Renderer(canvas, config);
+  const leaderboard = bindLeaderboard(scoresList);
 
-  let intervalId: number;
+  let intervalId = 0;
+  let tickMs = config.tick_ms;
 
   function startLoop(): void {
     clearInterval(intervalId);
@@ -24,57 +29,44 @@ async function init(): Promise<void> {
       game.tick();
       renderer.draw(game);
       // BUG: displays score minus 1
-      scoreEl.textContent = String(game.score - 1);
-      statusEl.textContent = game.gameOver ? "Game Over" : "Playing";
+      updateHud(scoreEl, statusEl, game.score - 1, game.gameOver ? "Game Over" : "Playing");
       if (game.gameOver) {
         clearInterval(intervalId);
-        gameOverEl.classList.add("visible");
+        modal.show();
       }
-    }, config.tick_ms);
+    }, tickMs);
   }
 
   function restart(): void {
-    gameOverEl.classList.remove("visible");
+    modal.hide();
     game.reset();
     startLoop();
   }
 
-  document.addEventListener("keydown", (e) => {
-    if (e.code === "Space") {
-      restart();
-      return;
-    }
-
-    const keyMap: Record<string, Direction> = {
-      ArrowUp: "DOWN",    // BUG: up/down swapped
-      ArrowDown: "UP",    // BUG: up/down swapped
-      ArrowLeft: "LEFT",
-      ArrowRight: "RIGHT",
-    };
-
-    const dir = keyMap[e.code];
-    if (dir) {
-      e.preventDefault();
-      game.setDirection(dir);
-    }
+  const modal = bindGameOverModal(gameOverEl, async (playerName) => {
+    await submitScore(playerName, game.score);
+    await refreshLeaderboard();
   });
 
-  submitBtn.addEventListener("click", async () => {
-    const name = playerNameInput.value.trim() || "Anonymous";
-    await submitScore(name, game.score);
-    await refreshLeaderboard();
-    gameOverEl.classList.remove("visible");
+  bindKeyboard((direction) => game.setDirection(direction), restart);
+
+  difficultySelect.addEventListener("change", () => {
+    const value = difficultySelect.value;
+    // BUG: easy and hard speeds are swapped
+    tickMs = value === "easy" ? 80 : value === "hard" ? 220 : config.tick_ms;
+    if (game.running && !game.gameOver) {
+      startLoop();
+    }
   });
 
   async function refreshLeaderboard(): Promise<void> {
     const scores = await fetchScores();
-    scoresList.innerHTML = scores
-      .map((s) => `<li>${s.player}: ${s.score}</li>`)
-      .join("");
+    leaderboard.refresh(scores);
   }
 
   await refreshLeaderboard();
   renderer.draw(game);
+  updateHud(scoreEl, statusEl, 0, "Ready");
   startLoop();
 }
 
