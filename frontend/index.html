@@ -3,46 +3,73 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Snake Game — Buggy Edition</title>
+    <title>Bug Hopper — Catch bugs as a hoodie rabbit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div class="layout">
-      <main>
-        <header>
-          <h1>Snake</h1>
-          <p>A demo full-stack game with intentional bugs for code review practice.</p>
-        </header>
-
-        <section class="panel">
-          <div class="hud">
-            <span>Score: <strong id="score">0</strong></span>
-            <span>Status: <strong id="status" class="status-playing">Ready</strong></span>
+      <header class="hero">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">🐇</span>
+          <div>
+            <p class="brand-name">Bug Hopper</p>
+            <p class="brand-tag">Symptoms → rooms → catch. Learn where to look.</p>
           </div>
-          <canvas id="canvas"></canvas>
-          <p class="controls">Arrow keys to move · Space to restart</p>
+        </div>
+        <div class="hud">
+          <span>Bugs caught: <strong id="score">0</strong>/<strong id="total">0</strong></span>
+          <span>Status: <strong id="status" class="status-playing">Hunting</strong></span>
+        </div>
+      </header>
 
-          <div class="game-over" id="game-over">
-            <p>Game Over!</p>
-            <input id="player-name" placeholder="Your name" maxlength="20" />
-            <button id="submit-score" type="button">Save Score</button>
+      <div class="dual">
+        <section class="panel map-panel">
+          <h2>Warren map</h2>
+          <canvas id="canvas" aria-label="Bug Hopper warren map"></canvas>
+          <p class="controls">Arrows / WASD hop · Enter / Space / E catch · R restart</p>
+        </section>
+
+        <section class="panel code-panel">
+          <div class="symptom" id="symptom-block">
+            <p class="eyebrow" id="bug-title">Symptom</p>
+            <p id="symptom">Loading challenge…</p>
+          </div>
+
+          <div class="code-card">
+            <div class="code-header">
+              <span id="file-path">—</span>
+              <span class="you-are">You are here</span>
+            </div>
+            <pre><code id="code-view"></code></pre>
+          </div>
+
+          <p class="feedback" id="feedback" hidden></p>
+
+          <div class="actions">
+            <button id="catch-btn" type="button">Catch bug here</button>
+            <button id="restart-btn" type="button" class="ghost">Restart hunt</button>
           </div>
         </section>
-      </main>
+      </div>
 
       <aside class="sidebar panel">
-        <section class="difficulty">
-          <h2>Difficulty</h2>
-          <label for="difficulty">Game speed</label>
-          <select id="difficulty">
-            <option value="easy">Easy</option>
-            <option value="normal" selected>Normal</option>
-            <option value="hard">Hard</option>
-          </select>
-        </section>
-
         <section>
-          <h2>Leaderboard</h2>
+          <h2>Challenge</h2>
+          <p id="challenge-blurb" class="muted"></p>
+        </section>
+        <section>
+          <h2>Hopper board</h2>
           <ol id="scores-list"></ol>
+          <div class="save-score" id="save-score" hidden>
+            <p>Warren cleared! Save your catch count.</p>
+            <input id="player-name" placeholder="Rabbit name" maxlength="20" />
+            <button id="submit-score" type="button">Save</button>
+          </div>
         </section>
       </aside>
     </div>

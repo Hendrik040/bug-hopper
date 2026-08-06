@@ -1,27 +1,40 @@
 import type { Direction } from "../types";
 
-export type KeyHandler = (direction: Direction) => void;
-export type RestartHandler = () => void;
+export type MoveHandler = (direction: Direction) => void;
+export type ActionHandler = () => void;
 
-export function bindKeyboard(onDirection: KeyHandler, onRestart: RestartHandler): () => void {
+export function bindHopperKeys(
+  onMove: MoveHandler,
+  onCatch: ActionHandler,
+  onRestart: ActionHandler
+): () => void {
   const handler = (event: KeyboardEvent) => {
-    if (event.code === "Space") {
+    if (event.code === "Space" || event.code === "Enter" || event.code === "KeyE") {
+      event.preventDefault();
+      onCatch();
+      return;
+    }
+    if (event.code === "KeyR") {
       event.preventDefault();
       onRestart();
       return;
     }
 
     const keyMap: Record<string, Direction> = {
-      ArrowUp: "DOWN", // BUG: up/down swapped
-      ArrowDown: "UP", // BUG: up/down swapped
+      ArrowUp: "UP",
+      ArrowDown: "DOWN",
       ArrowLeft: "LEFT",
       ArrowRight: "RIGHT",
+      KeyW: "UP",
+      KeyS: "DOWN",
+      KeyA: "LEFT",
+      KeyD: "RIGHT",
     };
 
     const direction = keyMap[event.code];
     if (direction) {
       event.preventDefault();
-      onDirection(direction);
+      onMove(direction);
     }
   };
 

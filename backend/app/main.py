@@ -4,9 +4,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routers import game_config, health, scores
 
 app = FastAPI(
-    title="Snake Game API",
-    description="Backend for the buggy snake game demo",
-    version="0.2.0",
+    title="Bug Hopper API",
+    description="Leaderboard backend for Bug Hopper (debug-hunt learning game)",
+    version="0.3.0",
 )
 
 app.add_middleware(

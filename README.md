@@ -1,20 +1,32 @@
-# Snake Game (Buggy Edition 🐛)
+# Bug Hopper
 
-A small Snake game with a **Python/FastAPI** backend and a **TypeScript/Vite** frontend.
+Learn **where to look** when debugging — as an orange hoodie rabbit.
 
-## Setup
+You get a **symptom**, inspect **code in each room**, hop across the warren map, and **Catch** when you think you’ve found the buggy module.
 
-### Backend
+> Dual-world MVP: warren map + code panel. Challenge content is the intentional bugs from the old Snake demo.
+
+## How to play
+
+1. Read the **symptom** (what’s going wrong).
+2. Open each room’s code with **arrow keys / WASD**.
+3. Form a hypothesis: which file owns that behavior?
+4. Press **Enter / Space / E** (or **Catch bug here**) in that room.
+5. Wrong room → a narrowing hint. Right room → bug caught. Clear all four.
+
+## Quick start
+
+### Backend (leaderboard — optional for solo play)
 
 ```bash
 cd backend
 python -m venv venv
 source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
-Runs at http://localhost:8000
+API: http://localhost:8000
 
 ### Frontend
 
@@ -24,26 +36,36 @@ npm install
 npm run dev
 ```
 
-Runs at http://localhost:5173
+App: http://localhost:5173
 
-## How to Play
+Optional: copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE`.
 
-- **Arrow keys** to move the snake
-- Eat the red food to grow and score points
-- Don't hit the walls or yourself
-- **Space** to restart after game over
-- Enter your name and save your score to the leaderboard
+## Docker
 
-## Project Structure
-
+```bash
+docker compose up --build
 ```
-backend/
-  main.py          — FastAPI server (scores + config)
-frontend/
-  src/
-    main.ts        — entry point, input handling, game loop
-    game.ts        — snake logic
-    renderer.ts    — canvas drawing
-    api.ts         — backend communication
-    types.ts       — shared types
+
+- Frontend: http://localhost:8080
+- Backend: http://localhost:8000
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Map["Warren map (rabbit)"] --> Hopper["BugHopper state"]
+  Code["Code panel"] --> Hopper
+  Hopper --> Challenge["Challenge JSON-like data"]
+  Hopper -->|scores| API["FastAPI leaderboard"]
 ```
+
+| Piece | Role |
+| --- | --- |
+| `frontend/src/bugHopper.ts` | Hunt state: room, active bug, catch / hints |
+| `frontend/src/challenges/` | Rooms, symptoms, snippets, correct module |
+| `frontend/src/renderer.ts` | Map + orange hoodie rabbit |
+| `backend/app/store.py` | In-memory hopper board (still has demo bugs!) |
+
+## Learning goal
+
+Train the reflex: **symptom → likely module → verify**. The rabbit is the coach’s costume; the skill is narrowing search.
